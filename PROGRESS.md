@@ -33,12 +33,22 @@ BUILD SUCCESS
 Total time:  17.043 s
 ```
 
-These details were not asked in the interview, so check them when approving SPEC.md:
+SPEC.md was then revised after review: retention, poll budget, SQLSTATE list, `reserved_at`,
+F12 now has an automated test, and F14 was added. Six contradictions found in that revision were
+resolved in SPEC.md.
+
+These details were chosen while writing, so check them when approving SPEC.md:
 
 - Topic names: `orders-retry-0` to `orders-retry-3`, and `orders-dlq`.
 - DLQ header names and formats.
-- A 3s database query timeout, added to the agreed limits so that a hung query can't exceed the poll limit.
-- F12 and F13 are checked in code review instead of by automated tests.
+- `max.poll.interval.ms` of 600s, because the worst-case poll of 360s exceeds Kafka's default 300s.
+- A 3s database query timeout, a 5s `socketTimeout` and a 4s limit for the whole inventory call.
+- Size limits: 1 MiB on `orders`, 2 MiB on the retry topics, the DLQ and the producer.
+- `reserved_at` keeps the first confirmation time.
+- Inventory 3xx goes straight to the DLQ.
+- Replay copies only the key and value, not the DLQ headers.
+- During F12, each redelivery processes the event again, and a success also unblocks the partition.
+- F13 is the only scenario checked in code review instead of by an automated test.
 
 ## Interventions
 
