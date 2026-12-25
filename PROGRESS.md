@@ -3,7 +3,7 @@
 | Stage | Status |
 | --- | --- |
 | 0 Baseline | Built, waiting for review |
-| 1 Spec | Not started |
+| 1 Spec | SPEC.md written, waiting for approval |
 
 ## Stage 0 evidence
 
@@ -22,15 +22,23 @@ call returns 500, the same order twice, then a normal order:
 - The failing order got one inventory call, kept its row, and was never retried.
 - The duplicate order produced two rows.
 
-## To decide in Stage 1
+## Stage 1 evidence
 
-These are baseline placeholders, not decisions:
+The interview covered every decision listed in BRIEF.md, and the answers are in SPEC.md.
+No production code changed. `./mvnw verify` (2026-12-25):
 
-- Order of work: the row is inserted before the inventory call, with no shared transaction, so a failed call leaves a row behind.
-- Event fields: `orderId`, `customerId`, `sku`, `quantity`.
-- Inventory contract: `POST /reservations`. Is it safe to repeat for the same order?
-- The inventory call has no configured timeout.
-- The `orders` topic uses the broker's default partition count, which matters for ordering.
+```
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time:  17.043 s
+```
+
+These details were not asked in the interview, so check them when approving SPEC.md:
+
+- Topic names: `orders-retry-0` to `orders-retry-3`, and `orders-dlq`.
+- DLQ header names and formats.
+- A 3s database query timeout, added to the agreed limits so that a hung query can't exceed the poll limit.
+- F12 and F13 are checked in code review instead of by automated tests.
 
 ## Interventions
 
